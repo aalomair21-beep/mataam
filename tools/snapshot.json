@@ -3123,5 +3123,31 @@
 "text": "جوابك: الشورما الدجاج فقط ذبح الكويت"
 }
 ]
+},
+{
+"rid": "umww1tv2e",
+"field": "add",
+"name": "تشيك فلور",
+"en": "Chick flour",
+"types": [
+"برجر"
+],
+"meat": "none",
+"chicken": "ok",
+"at": 1795606635398,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umvzfhflz",
+"field": "verdict",
+"meat": "partial",
+"chicken": "partial",
+"at": 1795540227252,
+"evidence": []
 }
 ]
