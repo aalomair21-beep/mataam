@@ -382,8 +382,8 @@
     .card.pre { opacity: 0; transform: translateY(14px); }
     .card.in { opacity: 1; transform: none; transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
   }
-  .pickbtn { background: linear-gradient(135deg, #ff9a1f, #ff4f6d) !important; color: #fff !important; border-color: transparent !important; font-weight: 900 !important; box-shadow: 0 4px 14px rgba(255,90,80,.45); animation: pkglow 2.6s ease-in-out infinite; }
-  @keyframes pkglow { 50% { box-shadow: 0 4px 22px rgba(255,120,60,.75); transform: scale(1.04); } }
+  .pickbtn { background: linear-gradient(135deg, var(--brand), #4a8dff) !important; color: #fff !important; border: 2px solid #f2c14e !important; font-weight: 900 !important; box-shadow: 0 4px 14px rgba(29,79,191,.4); animation: pkglow 2.6s ease-in-out infinite; }
+  @keyframes pkglow { 50% { box-shadow: 0 4px 22px rgba(242,193,78,.6); transform: scale(1.04); } }
   @media (prefers-reduced-motion: reduce) { .pickbtn { animation: none; } }
   .pickc { text-align: center; padding: 6px 0 4px; }
   .pkl { width: 110px; height: 110px; border-radius: 28px; margin: 0 auto 10px; overflow: hidden; display: grid; place-items: center; font-size: 54px; background: var(--soft); box-shadow: 0 8px 24px rgba(0,0,0,.15); }
@@ -399,8 +399,8 @@
   .pkchips::-webkit-scrollbar { display: none; }
   .pkc { flex: none; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
   .pkc small { opacity: .55; font-weight: 600; }
-  .pkc.on { background: linear-gradient(135deg, #ff9a1f, #ff4f6d); color: #fff; border-color: transparent; }
-  .pkspin { background: linear-gradient(135deg, #ff9a1f, #ff4f6d) !important; }
+  .pkc.on { background: linear-gradient(135deg, var(--brand), #4a8dff); color: #fff; border-color: #f2c14e; }
+  .pkspin { background: linear-gradient(135deg, var(--brand), #4a8dff) !important; box-shadow: inset 0 0 0 2px #f2c14e; }
   .pksel { text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; margin: -4px 0 8px; }
   .pkc.on small { opacity: .8; }
   .pkstage { min-height: 230px; display: grid; place-items: center; text-align: center; background: var(--soft); border-radius: 22px; margin: 4px 0 12px; padding: 16px; }
