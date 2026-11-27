@@ -382,7 +382,9 @@
     .card.pre { opacity: 0; transform: translateY(14px); }
     .card.in { opacity: 1; transform: none; transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
   }
-  .pickbtn { background: var(--brand) !important; color: #fff !important; border-color: var(--brand) !important; }
+  .pickbtn { background: linear-gradient(135deg, #ff9a1f, #ff4f6d) !important; color: #fff !important; border-color: transparent !important; font-weight: 900 !important; box-shadow: 0 4px 14px rgba(255,90,80,.45); animation: pkglow 2.6s ease-in-out infinite; }
+  @keyframes pkglow { 50% { box-shadow: 0 4px 22px rgba(255,120,60,.75); transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .pickbtn { animation: none; } }
   .pickc { text-align: center; padding: 6px 0 4px; }
   .pkl { width: 110px; height: 110px; border-radius: 28px; margin: 0 auto 10px; overflow: hidden; display: grid; place-items: center; font-size: 54px; background: var(--soft); box-shadow: 0 8px 24px rgba(0,0,0,.15); }
   .pkl img { width: 100%; height: 100%; object-fit: cover; }
@@ -397,7 +399,9 @@
   .pkchips::-webkit-scrollbar { display: none; }
   .pkc { flex: none; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
   .pkc small { opacity: .55; font-weight: 600; }
-  .pkc.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .pkc.on { background: linear-gradient(135deg, #ff9a1f, #ff4f6d); color: #fff; border-color: transparent; }
+  .pkspin { background: linear-gradient(135deg, #ff9a1f, #ff4f6d) !important; }
+  .pksel { text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; margin: -4px 0 8px; }
   .pkc.on small { opacity: .8; }
   .pkstage { min-height: 230px; display: grid; place-items: center; text-align: center; background: var(--soft); border-radius: 22px; margin: 4px 0 12px; padding: 16px; }
   .pkhint { color: var(--muted); font-weight: 700; line-height: 1.8; }
@@ -461,7 +465,7 @@
   </div>
 
   <div class="sechint" id="secHint" hidden></div>
-  <div class="sortbar"><div class="count" id="count"></div><div class="sortbtns"><button class="sortbtn pickbtn" id="pickBtn" type="button">🎯 وين آكل؟</button><button class="sortbtn" id="viewBtn" type="button"></button><button class="sortbtn" id="sortBtn" type="button"></button></div></div>
+  <div class="sortbar"><div class="count" id="count"></div><div class="sortbtns"><button class="sortbtn pickbtn" id="pickBtn" type="button">🎯 شنو آكل؟</button><button class="sortbtn" id="viewBtn" type="button"></button><button class="sortbtn" id="sortBtn" type="button"></button></div></div>
   <div id="list"></div>
 
   <div class="legend">
@@ -1147,19 +1151,25 @@ function openPick() {
   if (!all.length) { toast("ما في شي بهالقسم"); return; }
   const types = [...new Set(all.flatMap(r => r.types))].filter(t => !SEC_TYPES.market.includes(t) && !SEC_TYPES.butcher.includes(t))
     .map(t => [t, all.filter(r => r.types.includes(t)).length]).sort((a, b) => b[1] - a[1]);
-  let kind = "", cur = null, spinning = false;
-  const poolOf = () => kind ? all.filter(r => r.types.includes(kind)) : all;
+  const kinds = new Set(); let cur = null, spinning = false;
+  const poolOf = () => kinds.size ? all.filter(r => r.types.some(t => kinds.has(t))) : all;
   const face = r => `<div class="pkl">${r.logo ? `<img src="/_blob/${esc(r.logo)}" alt="">` : (TE[r.types[0]] || "🍽️")}</div><div class="pkn">${esc(r.name)}</div>`;
-  openSheet(`<h3>🎯 وين آكل؟<button class="x" type="button">✕</button></h3>
+  openSheet(`<h3>🎯 شنو آكل؟<button class="x" type="button">✕</button></h3>
     <div class="pkchips" id="pkChips"><button type="button" class="pkc on" data-k="">✨ أي شي <small>${all.length}</small></button>${types.map(([t, n]) => `<button type="button" class="pkc" data-k="${esc(t)}">${TE[t] || "🍽️"} ${esc(t)} <small>${n}</small></button>`).join("")}</div>
-    <div class="pkstage" id="pkStage"><div class="pkhint">اختار نوع فوق، أو خلها «أي شي»<br>واضغط 👇</div></div>
+    <div class="pksel" id="pkSel">تقدر تختار نوع واحد أو أكثر 👆</div>
+    <div class="pkstage" id="pkStage"><div class="pkhint">اختار نوع أو أكثر فوق (مثلاً شاورما + برجر)<br>أو خلها «أي شي»، واضغط 👇</div></div>
     <button type="button" class="pkspin" id="pkSpin">🎯 اختار لي</button>
     <button type="button" class="pkopen" id="pkGo" hidden>👌 خوش، اعتمد</button>`);
-  const st = sheet.querySelector("#pkStage"), spin = sheet.querySelector("#pkSpin"), go = sheet.querySelector("#pkGo");
+  const st = sheet.querySelector("#pkStage"), spin = sheet.querySelector("#pkSpin"), go = sheet.querySelector("#pkGo"), sel = sheet.querySelector("#pkSel");
   sheet.querySelector("#pkChips").onclick = e => {
     const b = e.target.closest(".pkc"); if (!b || spinning) return;
-    kind = b.dataset.k; sheet.querySelectorAll(".pkc").forEach(x => x.classList.toggle("on", x === b));
-    roll();
+    const k = b.dataset.k;
+    if (!k) kinds.clear(); else if (kinds.has(k)) kinds.delete(k); else kinds.add(k);
+    sheet.querySelectorAll(".pkc").forEach(x => x.classList.toggle("on", x.dataset.k ? kinds.has(x.dataset.k) : !kinds.size));
+    const n = poolOf().length;
+    sel.textContent = kinds.size ? `اخترت: ${[...kinds].join(" + ")} · ${n} مطعم` : "تقدر تختار نوع واحد أو أكثر 👆";
+    cur = null; go.hidden = true; spin.textContent = "🎯 اختار لي";
+    st.innerHTML = `<div class="pkhint">${kinds.size ? `بختار لك من ${n} مطعم` : "بختار لك من كل المطاعم"}<br>اضغط 👇</div>`;
   };
   const roll = () => {
     const pool = poolOf(); if (!pool.length || spinning) return;
@@ -1722,8 +1732,8 @@ lbStage.addEventListener("wheel", e => { e.preventDefault(); const r = lbStage.g
 
 // ===== الورقة (sheet) =====
 const wrapEl = document.getElementById("sheetWrap"), sheet = document.getElementById("sheet");
-function openSheet(html) { sheet.innerHTML = html; wrapEl.classList.add("open-sheet"); }
-function closeSheet() { wrapEl.classList.remove("open-sheet"); }
+function openSheet(html) { delete sheet.dataset.dup; sheet.innerHTML = html; wrapEl.classList.add("open-sheet"); }
+function closeSheet() { delete sheet.dataset.dup; wrapEl.classList.remove("open-sheet"); }
 document.getElementById("sheetBg").onclick = closeSheet;
 sheet.addEventListener("click", e => { if (e.target.closest(".x")) closeSheet(); });
 
