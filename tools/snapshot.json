@@ -3548,5 +3548,149 @@
 "text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
 }
 ]
+},
+{
+"rid": "umx2cud9t",
+"field": "add",
+"name": "ريحون",
+"en": "Reyhoon",
+"types": [
+"عيوش",
+"مشاوي"
+],
+"meat": "ok",
+"chicken": "ok",
+"note": "✅ لحم: الكويت",
+"at": 1795987931826,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umx2ecj8p",
+"field": "add",
+"name": "ابو هيثم",
+"en": "Abu Haitham",
+"types": [
+"عيوش",
+"ريوق"
+],
+"meat": "ok",
+"chicken": "ok",
+"note": "✅ دجاج اليوم: السعودية (مبرد) · ❓ عربي",
+"at": 1795990458986,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umx2e8s4q",
+"field": "add",
+"name": "يلملم",
+"en": "Yalmalam",
+"types": [
+"عيوش",
+"ريوق"
+],
+"meat": "ok",
+"chicken": "ok",
+"note": "✅ دجاج: طازج (مبرد) · ✅ اللحم: الكويت",
+"at": 1795990283882,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umx262c9g",
+"field": "add",
+"name": "البخاري الاوزبكي",
+"en": "Bukhari Al Uzbaki",
+"types": [
+"عيوش"
+],
+"meat": "partial",
+"chicken": "ok",
+"note": "✅ دجاج اليوم: السعودية · ❌ لحم استرالي: أستراليا",
+"at": 1795976546453,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umx2eftwc",
+"field": "add",
+"name": "دار جبلة",
+"en": "Dar Jeblah",
+"types": [
+"عيوش"
+],
+"meat": "partial",
+"chicken": "ok",
+"note": "❌ اللحم: أستراليا · ✅ الدجاج: الكويت",
+"at": 1795990612765,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umvzffhke",
+"field": "verdict",
+"meat": "no",
+"chicken": "same",
+"at": 1795975317367,
+"evidence": []
+},
+{
+"rid": "umx2dvv1o",
+"field": "add",
+"name": "سموك هاوس",
+"en": "SMOKEHOUSE",
+"types": [
+"مشاوي",
+"ستيكات"
+],
+"meat": "no",
+"chicken": "partial",
+"note": "⚠️ الدجاج: روسيا والسعودية · ❌ الغنم: أستراليا · ❌ العجل: أستراليا وروسيا",
+"at": 1795989681133,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umx2dicxs",
+"field": "add",
+"name": "شيف مان",
+"en": "Chefman",
+"types": [
+"عيوش"
+],
+"meat": "ok",
+"chicken": "ok",
+"at": 1795989051136,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
 }
 ]
