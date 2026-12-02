@@ -3909,5 +3909,52 @@
 "text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
 }
 ]
+},
+{
+"rid": "umx64okni",
+"field": "add",
+"name": "ميار",
+"en": "mayar",
+"types": [
+"مشاوي"
+],
+"meat": "partial",
+"chicken": "ok",
+"at": 1796216089231,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "umx54w7ls",
+"field": "add",
+"name": "كينج كت",
+"en": "King Cut",
+"types": [
+"ملاحم"
+],
+"meat": "partial",
+"chicken": "unk",
+"note": "✅ لحوم: طازج · ✅ لحوم: طازج · ❓ طلي افريقي (مبرد) · ❌ طلي استرالي: أستراليا (مبرد) · ❓ تندرليون",
+"at": 1796155979393,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
+},
+{
+"rid": "substore",
+"field": "verdict",
+"name": "صب ستوب",
+"en": "Sub Sto",
+"meat": "same",
+"chicken": "same",
+"at": 1796146428165,
+"evidence": []
 }
 ]
