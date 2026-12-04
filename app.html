@@ -2421,7 +2421,7 @@ let aiFixRunning = false;
 async function aiFixOthers() {
   if (aiFixRunning || !amOwner || !db || !assets || !sampleFn) return;
   if (aiCropRunning) { setTimeout(aiFixOthers, 3000); return; }
-  const todo = edits.filter(e => !e.aiChecked && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
+  const todo = edits.filter(e => !e.aiFix2 && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
   if (!todo.length) return;
   aiFixRunning = true; let n = 0;
   toast(`🔎 أرتب أدلة ${todo.length} مطعم انضافت بدون Claude…`);
@@ -2447,9 +2447,9 @@ async function aiFixOthers() {
       const t = typeof r?.text === "string" ? r.text.trim() : "";
       if (t) ev.push({ type: "text", text: "من الصورة: «" + t.slice(0, 600) + "»" });
       const hidden = imgs.filter((x, i) => !keep.includes(i)).map(x => x.assetId);
-      await db.doc("edits/" + e.id).update({ evidence: ev, aiChecked: true, aiCropped: true, ...(hidden.length ? { logoOnly: hidden } : {}) });
+      await db.doc("edits/" + e.id).update({ evidence: ev, aiFix2: true, aiCropped: true, ...(hidden.length ? { logoOnly: hidden } : {}) });
       n++;
-    } catch (err) { console.warn("aiFix", err); }
+    } catch (err) { console.warn("aiFix", err); toast("⚠️ ما قدرت أرتب «" + (restaurants().find(r => r.id === e.rid)?.name || "") + "»: " + String(err?.code || err?.message || err).slice(0, 60)); }
   }
   aiFixRunning = false;
   if (n) toast(`✂️ رتّبت أدلة ${n} مطعم انضافت بدون Claude`);
