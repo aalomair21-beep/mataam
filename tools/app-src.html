@@ -2404,16 +2404,16 @@ async function aiCropOld() {
 }
 
 // ===== ترتيب أدلة اللي انضافت بدون Claude (للمالك، بالخلفية) =====
-const EVFIX_PROMPT = `هذي صور انرسلت كدليل لمصادر اللحم والدجاج لمطعم (غالباً سكرين شوت من إنستقرام).
-رجّع JSON بس:
-{"noinfo": [أرقام الصور من 0 اللي ما فيها أي معلومة عن مصدر اللحم أو الدجاج، مثل صفحة البروفايل اللي انرسلت عشان اللوجو بس],
- "text": "الكلام المكتوب عن مصادر اللحم والدجاج بالصور، حرفياً ومختصر، أو فاضي",
- "crops": [لكل صورة: [top, left, bottom, right] كنسب 0-1 حول الجزء اللي فيه المصادر، أو null إذا الصورة كلها مفيدة أو ما فيها شي]}`;
+const EVFIX_PROMPT = `هذي صورة انرسلت كدليل لمصادر اللحم والدجاج لمطعم (غالباً سكرين شوت من إنستقرام).
+رد JSON بس بهالشكل: {"info": true, "text": "...", "box": [0.1, 0, 0.6, 1]}
+- info: true إذا فيها كلام عن مصدر اللحم أو الدجاج أو بلده. false إذا ما فيها (مثل صفحة بروفايل انرسلت عشان اللوجو بس).
+- text: الكلام اللي عن المصادر حرفياً ومختصر، أو "".
+- box: [top, left, bottom, right] كنسب 0-1 حول جزء المصادر، أو null إذا الصورة كلها مفيدة أو info=false.`;
 let aiFixRunning = false;
 async function aiFixOthers() {
   if (aiFixRunning || !amOwner || !db || !assets || !sampleFn) return;
   if (aiCropRunning) { setTimeout(aiFixOthers, 3000); return; }
-  const todo = edits.filter(e => !e.aiFix2 && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
+  const todo = edits.filter(e => !e.aiFix3 && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
   if (!todo.length) return;
   aiFixRunning = true; let n = 0;
   toast(`🔎 أرتب أدلة ${todo.length} مطعم انضافت بدون Claude…`);
@@ -2422,24 +2422,28 @@ async function aiFixOthers() {
       const imgs = e.evidence.filter(x => x.type === "image" && x.assetId);
       const blobs = [];
       for (const x of imgs) blobs.push(await toJpeg(await (await fetch("/_blob/" + (x.orig || x.assetId))).blob(), 2000));
-      let r;
-      try { r = await sampleFn.json(EVFIX_PROMPT, { images: blobs, modelTier: "complex" }); }
-      catch (er) { r = await sampleFn.json(EVFIX_PROMPT, { images: blobs }); }
-      const noinfo = Array.isArray(r?.noinfo) ? r.noinfo.filter(Number.isInteger) : [];
-      const keep = imgs.map((x, i) => i).filter(i => !(imgs.length > 1 && noinfo.includes(i) && noinfo.length < imgs.length));
+      const res = [];
+      for (const bl of blobs) {
+        let r = null;
+        try { r = await sampleFn.json(EVFIX_PROMPT, { images: [bl] }); } catch (er) { r = await sampleFn.json(EVFIX_PROMPT, { images: [bl], modelTier: "complex" }); }
+        res.push(r || {});
+      }
+      const useful = res.map(r => r.info !== false);
+      const keep = imgs.map((x, i) => i).filter(i => useful[i] || !useful.some(Boolean));
       const ev = [];
       for (const i of keep) {
-        const x = imgs[i], b = Array.isArray(r?.crops) ? r.crops[i] : null;
+        const x = imgs[i], b = res[i].box;
         if (Array.isArray(b) && b.length === 4 && b.every(v => typeof v === "number" && v >= 0 && v <= 1) && b[2] - b[0] > .1 && b[3] - b[1] > .3 && (b[2] - b[0]) * (b[3] - b[1]) < .92) {
           const out = await cropBlob(blobs[i], b);
           ev.push({ type: "image", assetId: (await assets.upload(out, { type: "image/jpeg" })).id, orig: x.orig || x.assetId });
         } else ev.push(x);
       }
+      const r = { text: res.filter((q, i) => keep.includes(i)).map(q => typeof q.text === "string" ? q.text.trim() : "").filter(Boolean).join(" · ") };
       for (const x of e.evidence) if (x.type !== "image") ev.push(x);
       const t = typeof r?.text === "string" ? r.text.trim() : "";
       if (t) ev.push({ type: "text", text: "من الصورة: «" + t.slice(0, 600) + "»" });
       const hidden = imgs.filter((x, i) => !keep.includes(i)).map(x => x.assetId);
-      await db.doc("edits/" + e.id).update({ evidence: ev, aiFix2: true, aiCropped: true, ...(hidden.length ? { logoOnly: hidden } : {}) });
+      await db.doc("edits/" + e.id).update({ evidence: ev, aiFix3: true, aiCropped: true, aiFixDbg: JSON.stringify(res).slice(0, 900), ...(hidden.length ? { logoOnly: hidden } : {}) });
       n++;
     } catch (err) { console.warn("aiFix", err); toast("⚠️ ما قدرت أرتب «" + (restaurants().find(r => r.id === e.rid)?.name || "") + "»: " + String(err?.code || err?.message || err).slice(0, 60)); }
   }
