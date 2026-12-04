@@ -249,8 +249,12 @@
   .box a { color: var(--cc); font-weight: 700; text-decoration: none; word-break: break-word; }
   .box img.evimg { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
   .box audio, .box video { width: 100%; margin-top: 6px; }
-  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-  .act { border: 2px solid var(--line); background: var(--card); color: var(--ink); font-size: 14.5px; font-weight: 700; padding: 8px 12px; border-radius: 12px; cursor: pointer; }
+  .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .act { border: 2px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 800; padding: 9px 4px 8px; border-radius: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1.2; }
+  .act .aic { font-size: 20px; line-height: 1; }
+  .act.sm { padding: 7px 4px; font-size: 12px; color: var(--muted); border-width: 1.5px; flex-direction: row; justify-content: center; gap: 5px; }
+  .act.sm .aic { font-size: 14px; }
+  .act.del { color: var(--no); }
   .act.primary { background: var(--c-you); border-color: var(--c-you); color: #fff; }
   .strength { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
   .s-official { background: var(--okbg); color: var(--ok); } .s-directory { background: var(--warnbg); color: var(--warn); } .s-weak { background: var(--nobg); color: var(--no); } .s-proof { background: var(--okbg); color: var(--ok); cursor: pointer; } .s-you { background: color-mix(in srgb, var(--c-you) 15%, var(--card)); color: var(--c-you); }
@@ -933,12 +937,12 @@ function card(r) {
         ${myEdits.map(evidenceBlock).join("")}
         ${src}
         <div class="acts">
-          <button class="act primary" data-act="edit" type="button">✏️ عدّل</button>
-          ${myEdits.length || r.custom || r.logo ? `<button class="act" data-act="undo1" type="button">↩️ تراجع عن آخر تعديل هني</button>` : ""}
-          <button class="act del" data-act="del" type="button">🗑️ احذف</button>
-          <button class="act rep" data-act="report" type="button">🚩 بلّغ عن غلط</button>
-          <button class="act rep" data-act="shareimg" type="button">📤 شارك كصورة</button>
-          <button class="act rep" data-act="menu" type="button">📸 ${menuOf(r) ? (menuOf(r).pending ? "المنيو ⏳" : "المنيو") : "صوّر المنيو"}</button>
+          <button class="act primary" data-act="edit" type="button"><span class="aic">✏️</span>عدّل</button>
+          <button class="act" data-act="menu" type="button"><span class="aic">📸</span>${menuOf(r) ? (menuOf(r).pending ? "المنيو ⏳" : "المنيو") : "صوّر المنيو"}</button>
+          <button class="act" data-act="shareimg" type="button"><span class="aic">📤</span>شارك</button>
+          ${myEdits.length || r.custom || r.logo ? `<button class="act sm" data-act="undo1" type="button"><span class="aic">↩️</span>تراجع</button>` : ""}
+          <button class="act sm" data-act="report" type="button"><span class="aic">🚩</span>بلّغ</button>
+          <button class="act sm del" data-act="del" type="button"><span class="aic">🗑️</span>احذف</button>
         </div>
       </div>
     </div>
@@ -1706,7 +1710,9 @@ const lbAsset = () => { const m = String(lbList[lbIdx] || "").match(/_blob\/([0-
 function lbDelSync() { const b = document.getElementById("lbDel"); if (b) b.hidden = !(lbRid && amEditor && db && lbAsset() && lb.classList.contains("show")); }
 document.getElementById("lbDel").onclick = async () => {
   const id = lbAsset(), rid = lbRid; if (!id || !rid) return;
-  if (!confirm("أشيل هالصورة من أدلة هالمطعم؟ (اللوجو ما يتأثر)")) return;
+  const btn = document.getElementById("lbDel");
+  if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = "⚠️ اضغط مرة ثانية للتأكيد"; setTimeout(() => { delete btn.dataset.sure; btn.textContent = "🗑️ مو دليل، شيلها"; }, 3500); return; }
+  delete btn.dataset.sure; btn.textContent = "🗑️ مو دليل، شيلها";
   const docs = edits.filter(e => e.rid === rid && Array.isArray(e.evidence) && e.evidence.some(x => x.type === "image" && (x.assetId === id || x.orig === id)));
   if (!docs.length) { toast("ما لقيت هالصورة بالأدلة"); return; }
   try {
