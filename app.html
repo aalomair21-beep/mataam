@@ -284,6 +284,8 @@
   .lb-dots span { color: rgba(255,255,255,.75); font-size: 12.5px; font-weight: 700; margin-inline-start: 8px; }
   .lb-stage { position: absolute; inset: calc(68px + env(safe-area-inset-top)) 0 0 0; overflow: hidden; touch-action: none; display: grid; place-items: center; }
   .lb-stage img { max-width: 100%; max-height: 100%; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; will-change: transform; }
+  .lb.lb-hide .lb-bar, .lb.lb-hide #lbDots { opacity: 0; pointer-events: none; }
+  .lb-bar, #lbDots { transition: opacity .2s; }
   .lb-bar { position: absolute; top: 0; left: 0; right: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; display: flex; gap: 8px; justify-content: center; align-items: center; background: rgba(0,0,0,.6); z-index: 2; }
   .lb-bar button { border: 0; color: #fff; cursor: pointer; }
   .lb-bar #lbClose { background: #e5483b; font-size: 18px; font-weight: 800; padding: 12px 22px; border-radius: 14px; box-shadow: 0 2px 10px rgba(229,72,59,.45); }
@@ -1712,7 +1714,7 @@ function openLightbox(src, list) {
   const i = Math.max(0, lbList.indexOf(src));
   lb.classList.add("show"); lbShow(i, 0);
 }
-function closeLightbox() { lb.classList.remove("show"); lbRid = null; lbDelSync(); }
+function closeLightbox() { lb.classList.remove("show", "lb-hide"); lbRid = null; lbDelSync(); }
 let lbRid = null;
 const lbAsset = () => { const m = String(lbList[lbIdx] || "").match(/_blob\/([0-9a-f]+)/); return m ? m[1] : null; };
 function lbDelSync() { const b = document.getElementById("lbDel"); if (b) b.hidden = !(lbRid && amEditor && db && lbAsset() && lb.classList.contains("show")); }
@@ -1736,10 +1738,11 @@ const stCenter = () => { const r = lbStage.getBoundingClientRect(); return [r.wi
 document.getElementById("lbIn").onclick = () => zoomAt(1.6, ...stCenter());
 document.getElementById("lbOut").onclick = () => zoomAt(1 / 1.6, ...stCenter());
 document.getElementById("lbReset").onclick = lbFit;
-const ptrs = new Map(); let pinch = null, lastTap = 0;
+const ptrs = new Map(); let pinch = null, lastTap = 0, tapT = null, tapStart = null;
 lbStage.addEventListener("pointerdown", e => {
   lbStage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1) { const now = Date.now(); if (now - lastTap < 300) { const r = lbStage.getBoundingClientRect(); Z.s > 1 ? lbFit() : zoomAt(2.5, e.clientX - r.left, e.clientY - r.top); } lastTap = now; }
+  if (ptrs.size === 1) { tapStart = { x: e.clientX, y: e.clientY, t: Date.now() }; } else tapStart = null;
+  if (ptrs.size === 1) { const now = Date.now(); if (now - lastTap < 300) { clearTimeout(tapT); tapT = null; tapStart = null; const r = lbStage.getBoundingClientRect(); Z.s > 1 ? lbFit() : zoomAt(2.5, e.clientX - r.left, e.clientY - r.top); } lastTap = now; }
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
 });
 lbStage.addEventListener("pointermove", e => {
@@ -1754,6 +1757,10 @@ lbStage.addEventListener("pointermove", e => {
 let sw = null;
 lbStage.addEventListener("pointerdown", e => { if (ptrs.size === 1 && Z.s === 1) sw = { x: e.clientX, y: e.clientY, t: Date.now() }; else sw = null; });
 const endPtr = e => {
+  if (tapStart && ptrs.size === 1 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 10 && Date.now() - tapStart.t < 400) {
+    clearTimeout(tapT); tapT = setTimeout(() => { lb.classList.toggle("lb-hide"); tapT = null; }, 310);
+  }
+  tapStart = null;
   if (sw && Z.s === 1 && lbList.length > 1 && ptrs.size === 1) {
     const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - sw.t < 700) lbShow(lbIdx + (dx > 0 ? 1 : -1), dx > 0 ? 1 : -1);
