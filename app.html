@@ -2419,16 +2419,20 @@ const EVFIX_PROMPT = `هذي صور انرسلت كدليل لمصادر الل�
  "crops": [لكل صورة: [top, left, bottom, right] كنسب 0-1 حول الجزء اللي فيه المصادر، أو null إذا الصورة كلها مفيدة أو ما فيها شي]}`;
 let aiFixRunning = false;
 async function aiFixOthers() {
-  if (aiFixRunning || aiCropRunning || !amOwner || !db || !assets || !sampleFn) return;
+  if (aiFixRunning || !amOwner || !db || !assets || !sampleFn) return;
+  if (aiCropRunning) { setTimeout(aiFixOthers, 3000); return; }
   const todo = edits.filter(e => !e.aiChecked && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
   if (!todo.length) return;
   aiFixRunning = true; let n = 0;
+  toast(`🔎 أرتب أدلة ${todo.length} مطعم انضافت بدون Claude…`);
   for (const e of todo) {
     try {
       const imgs = e.evidence.filter(x => x.type === "image" && x.assetId);
       const blobs = [];
-      for (const x of imgs) blobs.push(await (await fetch("img/" + (x.orig || x.assetId))).blob());
-      const r = await sampleFn.json(EVFIX_PROMPT, { images: blobs });
+      for (const x of imgs) blobs.push(await toJpeg(await (await fetch("img/" + (x.orig || x.assetId))).blob(), 2000));
+      let r;
+      try { r = await sampleFn.json(EVFIX_PROMPT, { images: blobs, modelTier: "complex" }); }
+      catch (er) { r = await sampleFn.json(EVFIX_PROMPT, { images: blobs }); }
       const noinfo = Array.isArray(r?.noinfo) ? r.noinfo.filter(Number.isInteger) : [];
       const keep = imgs.map((x, i) => i).filter(i => !(imgs.length > 1 && noinfo.includes(i) && noinfo.length < imgs.length));
       const ev = [];
@@ -2445,7 +2449,7 @@ async function aiFixOthers() {
       const hidden = imgs.filter((x, i) => !keep.includes(i)).map(x => x.assetId);
       await db.doc("edits/" + e.id).update({ evidence: ev, aiChecked: true, aiCropped: true, ...(hidden.length ? { logoOnly: hidden } : {}) });
       n++;
-    } catch (err) { try { await db.doc("edits/" + e.id).update({ aiChecked: true }); } catch (e2) {} }
+    } catch (err) { console.warn("aiFix", err); }
   }
   aiFixRunning = false;
   if (n) toast(`✂️ رتّبت أدلة ${n} مطعم انضافت بدون Claude`);
