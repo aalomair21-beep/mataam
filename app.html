@@ -1938,7 +1938,7 @@ async function uploadPickedLogo() {
 }
 
 async function collectEvidence(root, status) {
-  const ev = [];
+  const ev = []; let avIdx = -1;
   const text = root.querySelector("#evText").value.trim();
   const link = root.querySelector("#evLink").value.trim();
   const af = root.querySelector("#evAudio").files[0];
@@ -1950,8 +1950,9 @@ async function collectEvidence(root, status) {
       try { const lg = await cropBlob(base, aiLogo.slice(1), 512); pendingLogoId = (await assets.upload(lg, { type: "image/jpeg" })).id; } catch (e) {}
     }
     if (!pendingLogoId && !aiLogo && !pickedLogo) {
-      try { const av = await detectAvatar(pickedImgs[i]); if (av) pendingLogoId = (await assets.upload(await cropBlob(pickedImgs[i], av, 512), { type: "image/jpeg" })).id; } catch (e) {}
+      try { const av = await detectAvatar(pickedImgs[i]); if (av) { pendingLogoId = (await assets.upload(await cropBlob(pickedImgs[i], av, 512), { type: "image/jpeg" })).id; avIdx = i; } } catch (e) {}
     }
+    if (!aiCrops && pickedImgs.length > 1 && avIdx === i) continue; // بدون Claude: صفحة البروفايل للوجو بس، مو دليل
     if (pickedImgs.length > 1 && aiNoInfo.includes(i) && aiNoInfo.length < pickedImgs.length) continue; // صورة للوجو بس، مو دليل
     const out = aiCrops && aiCrops[i] ? await cropBlob(base, aiCrops[i]) : base;
     const r = await assets.upload(out, { type: "image/jpeg" });
