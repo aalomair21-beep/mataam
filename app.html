@@ -2408,6 +2408,47 @@ async function aiCropOld() {
   }
   aiCropRunning = false;
   if (n) toast(`✂️ قصّيت ${n} دليل قديم`);
+  setTimeout(aiFixOthers, 1500);
+}
+
+// ===== ترتيب أدلة اللي انضافت بدون Claude (للمالك، بالخلفية) =====
+const EVFIX_PROMPT = `هذي صور انرسلت كدليل لمصادر اللحم والدجاج لمطعم (غالباً سكرين شوت من إنستقرام).
+رجّع JSON بس:
+{"noinfo": [أرقام الصور من 0 اللي ما فيها أي معلومة عن مصدر اللحم أو الدجاج، مثل صفحة البروفايل اللي انرسلت عشان اللوجو بس],
+ "text": "الكلام المكتوب عن مصادر اللحم والدجاج بالصور، حرفياً ومختصر، أو فاضي",
+ "crops": [لكل صورة: [top, left, bottom, right] كنسب 0-1 حول الجزء اللي فيه المصادر، أو null إذا الصورة كلها مفيدة أو ما فيها شي]}`;
+let aiFixRunning = false;
+async function aiFixOthers() {
+  if (aiFixRunning || aiCropRunning || !amOwner || !db || !assets || !sampleFn) return;
+  const todo = edits.filter(e => !e.aiChecked && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
+  if (!todo.length) return;
+  aiFixRunning = true; let n = 0;
+  for (const e of todo) {
+    try {
+      const imgs = e.evidence.filter(x => x.type === "image" && x.assetId);
+      const blobs = [];
+      for (const x of imgs) blobs.push(await (await fetch("img/" + (x.orig || x.assetId))).blob());
+      const r = await sampleFn.json(EVFIX_PROMPT, { images: blobs });
+      const noinfo = Array.isArray(r?.noinfo) ? r.noinfo.filter(Number.isInteger) : [];
+      const keep = imgs.map((x, i) => i).filter(i => !(imgs.length > 1 && noinfo.includes(i) && noinfo.length < imgs.length));
+      const ev = [];
+      for (const i of keep) {
+        const x = imgs[i], b = Array.isArray(r?.crops) ? r.crops[i] : null;
+        if (Array.isArray(b) && b.length === 4 && b.every(v => typeof v === "number" && v >= 0 && v <= 1) && b[2] - b[0] > .1 && b[3] - b[1] > .3 && (b[2] - b[0]) * (b[3] - b[1]) < .92) {
+          const out = await cropBlob(blobs[i], b);
+          ev.push({ type: "image", assetId: (await assets.upload(out, { type: "image/jpeg" })).id, orig: x.orig || x.assetId });
+        } else ev.push(x);
+      }
+      for (const x of e.evidence) if (x.type !== "image") ev.push(x);
+      const t = typeof r?.text === "string" ? r.text.trim() : "";
+      if (t) ev.push({ type: "text", text: "من الصورة: «" + t.slice(0, 600) + "»" });
+      const hidden = imgs.filter((x, i) => !keep.includes(i)).map(x => x.assetId);
+      await db.doc("edits/" + e.id).update({ evidence: ev, aiChecked: true, aiCropped: true, ...(hidden.length ? { logoOnly: hidden } : {}) });
+      n++;
+    } catch (err) { try { await db.doc("edits/" + e.id).update({ aiChecked: true }); } catch (e2) {} }
+  }
+  aiFixRunning = false;
+  if (n) toast(`✂️ رتّبت أدلة ${n} مطعم انضافت بدون Claude`);
 }
 
 // ===== بدون نت: آخر نسخة محفوظة بالجهاز =====
@@ -2519,6 +2560,7 @@ window.HALAL_SNAP = [{"rid":"mrkuwaiti","field":"chicken","value":"ok","at":1793
     render();
     checkNews();
     setTimeout(aiCropOld, 4000);
+    setTimeout(aiFixOthers, 9000);
     setTimeout(processPendingMenus, 2500);
     cropOldEvidence();
   }, () => { if (fromCache) offlineBar(true); else toast("ما قدرت أحمّل تعديلاتك"); });
