@@ -432,6 +432,8 @@
   .expimgs img { width: 100%; border-radius: 12px; margin: 8px 0; border: 1px solid rgba(0,0,0,.1); }
   .expgo { width: 100%; padding: 13px; border-radius: 14px; border: 0; background: var(--brand); color: #fff; font-weight: 800; font-size: 16px; margin-top: 8px; }
   .qrimg { width: min(78vw, 320px); border-radius: 22px; box-shadow: 0 8px 26px rgba(0,0,0,.15); }
+  #lbDel { background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 14px; padding: 9px 12px; font-weight: 800; font-size: 14px; margin-inline-start: 6px; }
+  #lbDel[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -487,7 +489,7 @@
 </div>
 <div class="toast" id="toast"></div>
 <div class="lb" id="lb"><div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div><div class="lb-dots" id="lbDots" hidden></div>
-  <div class="lb-bar"><button type="button" id="lbClose">→ ارجع للمطاعم</button><span class="lb-tools"><button type="button" id="lbIn" class="ic" aria-label="تكبير" title="تكبير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/><path d="M10 7v6M7 10h6"/></svg></button><button type="button" id="lbOut" class="ic" aria-label="تصغير" title="تصغير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/><path d="M7 10h6"/></svg></button><button type="button" id="lbReset" class="ic" aria-label="الحجم الأصلي" title="الحجم الأصلي"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5"/><path d="M15 0.8 12 3.5 15 6.2"/></svg></button></span></div></div>
+  <div class="lb-bar"><button type="button" id="lbClose">→ ارجع للمطاعم</button><button type="button" id="lbDel" hidden>🗑️ مو دليل، شيلها</button><span class="lb-tools"><button type="button" id="lbIn" class="ic" aria-label="تكبير" title="تكبير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/><path d="M10 7v6M7 10h6"/></svg></button><button type="button" id="lbOut" class="ic" aria-label="تصغير" title="تصغير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/><path d="M7 10h6"/></svg></button><button type="button" id="lbReset" class="ic" aria-label="الحجم الأصلي" title="الحجم الأصلي"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5"/><path d="M15 0.8 12 3.5 15 6.2"/></svg></button></span></div></div>
 <div class="done" id="done"><div class="done-card"><div class="big">✅</div><div class="t">تم</div><div class="s" id="doneSub"></div></div></div>
 
 <div id="sheetWrap">
@@ -1617,7 +1619,8 @@ document.getElementById("list").onclick = e => {
   if (im) {
     const c0 = im.closest(".card");
     const all = c0 ? [...new Set([...c0.querySelectorAll(".evimg, .evgrid img, .evthumb")].map(x => x.currentSrc || x.src))] : [];
-    openLightbox(im.currentSrc || im.src, all); return;
+    lbRid = c0 ? c0.dataset.id : null;
+    openLightbox(im.currentSrc || im.src, all); lbDelSync(); return;
   }
   if (e.target.closest("a, audio, video")) return;
   const c = e.target.closest(".card"); if (!c) return;
@@ -1686,6 +1689,7 @@ let lbList = [], lbIdx = 0;
 function lbShow(i, dir) {
   lbIdx = (i + lbList.length) % lbList.length;
   lbImg.onload = lbFit; lbImg.src = lbList[lbIdx]; if (lbImg.complete) lbFit();
+  try { lbDelSync(); } catch (e) {}
   const d = document.getElementById("lbDots");
   d.hidden = lbList.length < 2;
   d.innerHTML = lbList.map((_, k) => `<i class="${k === lbIdx ? "on" : ""}"></i>`).join("") + (lbList.length > 1 ? `<span>${lbIdx + 1} من ${lbList.length}</span>` : "");
@@ -1696,7 +1700,23 @@ function openLightbox(src, list) {
   const i = Math.max(0, lbList.indexOf(src));
   lb.classList.add("show"); lbShow(i, 0);
 }
-function closeLightbox() { lb.classList.remove("show"); }
+function closeLightbox() { lb.classList.remove("show"); lbRid = null; lbDelSync(); }
+let lbRid = null;
+const lbAsset = () => { const m = String(lbList[lbIdx] || "").match(/_blob\/([0-9a-f]+)/); return m ? m[1] : null; };
+function lbDelSync() { const b = document.getElementById("lbDel"); if (b) b.hidden = !(lbRid && amEditor && db && lbAsset() && lb.classList.contains("show")); }
+document.getElementById("lbDel").onclick = async () => {
+  const id = lbAsset(), rid = lbRid; if (!id || !rid) return;
+  if (!confirm("أشيل هالصورة من أدلة هالمطعم؟ (اللوجو ما يتأثر)")) return;
+  const docs = edits.filter(e => e.rid === rid && Array.isArray(e.evidence) && e.evidence.some(x => x.type === "image" && (x.assetId === id || x.orig === id)));
+  if (!docs.length) { toast("ما لقيت هالصورة بالأدلة"); return; }
+  try {
+    for (const d of docs) {
+      const gone = d.evidence.filter(x => x.type === "image" && (x.assetId === id || x.orig === id)).map(x => x.assetId);
+      await db.doc("edits/" + d.id).update({ evidence: d.evidence.filter(x => !(x.type === "image" && (x.assetId === id || x.orig === id))), logoOnly: [...(d.logoOnly || []), ...gone] });
+    }
+    toast("✅ شلتها من الأدلة"); closeLightbox();
+  } catch (e) { toast("ما قدرت أشيلها"); }
+};
 document.getElementById("lbClose").onclick = closeLightbox;
 const stCenter = () => { const r = lbStage.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
 document.getElementById("lbIn").onclick = () => zoomAt(1.6, ...stCenter());
