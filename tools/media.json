@@ -801,5 +801,11 @@
 "umx9b07tm": {
 "logo": "lg-umx9b07tm",
 "ev": []
+},
+"ualmaeda": {
+"logo": "lg-almaeda",
+"ev": [
+"ev-almaeda"
+]
 }
 }
