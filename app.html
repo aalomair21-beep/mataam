@@ -1799,7 +1799,7 @@ const noteUI = (v = "") => `<div class="lbl">📝 ملاحظة (اختياري)<
 
 let sampleFn = null, sampleImgMax = 0;
 let pickedImgs = [];
-let aiNoInfo = [], aiCrops = null, aiLogo = null, pendingLogoId = null, aiNote = "";
+let aiMenu = [], pendingMenuIds = [], aiNoInfo = [], aiCrops = null, aiLogo = null, pendingLogoId = null, aiNote = "";
 
 function setOpt(root, name, v) {
   const g = root.querySelector(`.opts[data-group="${name}"]`); if (!g) return;
@@ -1821,7 +1821,7 @@ function evidenceUI() {
 }
 
 function bindEvidenceUI(root, onImages) {
-  pickedImgs = []; aiNoInfo = []; aiCrops = null; aiLogo = null; pendingLogoId = null; aiNote = ""; aiRes = null;
+  pickedImgs = []; aiMenu = []; pendingMenuIds = []; aiNoInfo = []; aiCrops = null; aiLogo = null; pendingLogoId = null; aiNote = ""; aiRes = null;
   const inp = root.querySelector("#evImgs"), th = root.querySelector("#thumbs");
   const draw = () => { th.innerHTML = pickedImgs.map((f, i) => `<div class="th"><img src="${URL.createObjectURL(f)}" alt=""><button type="button" data-i="${i}">✕</button></div>`).join(""); };
   inp.onchange = () => { pickedImgs.push(...inp.files); inp.value = ""; draw(); if (onImages) onImages(); };
@@ -1965,6 +1965,7 @@ async function collectEvidence(root, status) {
     if (!pendingLogoId && !aiLogo && !pickedLogo) {
       try { const av = await detectAvatar(pickedImgs[i]); if (av) { pendingLogoId = (await assets.upload(await cropBlob(pickedImgs[i], av, 512), { type: "image/jpeg" })).id; avIdx = i; } } catch (e) {}
     }
+    if (aiMenu.includes(i) && pickedImgs.length > 1 && aiMenu.length < pickedImgs.length) { pendingMenuIds.push((await assets.upload(base, { type: "image/jpeg" })).id); continue; } // منيو: يروح لمكان المنيو
     if (!aiCrops && pickedImgs.length > 1 && avIdx === i) continue; // بدون Claude: صفحة البروفايل للوجو بس، مو دليل
     if (pickedImgs.length > 1 && aiNoInfo.includes(i) && aiNoInfo.length < pickedImgs.length) continue; // صورة للوجو بس، مو دليل
     const out = aiCrops && aiCrops[i] ? await cropBlob(base, aiCrops[i]) : base;
@@ -2004,8 +2005,9 @@ const AI_PROMPT = `الصور المرفقة لقطات شاشة من حساب �
 7) "crops": لكل صورة بنفس ترتيبها، المستطيل اللي فيه المعلومة المفيدة بس، بدون شريط الساعة فوق ولا الأزرار والكيبورد تحت: [[top, left, bottom, right], ...] كنسب من 0 إلى 1.
 8) "logo": صورة حساب المطعم أو لوجوه: دوّر على الدائرة اللي فيها صورة الحساب (كبيرة بصفحة البروفايل، أو صغيرة فوق يسار الستوري/البوست جنب اسم الحساب)، أو أي لوجو واضح. اختار الأوضح والأكبر: [رقم الصورة من 0, top, left, bottom, right] مربع ضيق حول الدائرة/اللوجو بالضبط (بدون الإطار الملون للستوري وبدون كتابة). إذا ما في أبد: null.
 9) "noinfo": أرقام الصور (من 0) اللي ما فيها أي معلومة عن مصدر اللحم أو الدجاج، مثل صفحة البروفايل اللي انرسلت عشان اللوجو بس: [1]. إذا كل الصور فيها معلومات: [].
+10) "menu": أرقام الصور (من 0) اللي هي منيو المطعم (قائمة أطباق وأسعار) ومو دليل عن مصدر اللحم: [2]. إذا ما في: [].
 رد بـ JSON بس:
-{"lines": ["..."], "name": "", "name_en": "", "types": [], "items": [{"item": "صدر دجاج", "kind": "chicken", "countries": ["الكويت", "الإمارات"], "fresh": false, "state": "مجمد", "src": "CHICKEN BREAST FROZEN Kuwait & UAE"}], "none": [], "questions": [], "crops": [], "logo": null, "noinfo": []}`;
+{"lines": ["..."], "name": "", "name_en": "", "types": [], "items": [{"item": "صدر دجاج", "kind": "chicken", "countries": ["الكويت", "الإمارات"], "fresh": false, "state": "مجمد", "src": "CHICKEN BREAST FROZEN Kuwait & UAE"}], "none": [], "questions": [], "crops": [], "logo": null, "noinfo": [], "menu": []}`;
 
 // الحكم يطلع من الكود، مو من النموذج
 const C_ALIAS = { "عمان": "عُمان", "سلطنة عمان": "عُمان", "الامارات": "الإمارات", "امارات": "الإمارات", "اماراتي": "الإمارات", "الأمارات": "الإمارات", "امريكا": "أمريكا", "الولايات المتحدة": "أمريكا", "استراليا": "أستراليا", "البرازيل": "البرازيل", "برازيل": "البرازيل", "باراغواي": "الباراغواي", "الباراجواي": "الباراغواي", "الاردن": "الأردن", "اوكرانيا": "أوكرانيا", "المملكة العربية السعودية": "السعودية", "سعودي": "السعودية", "كويتي": "الكويت", "تركي": "تركيا" };
@@ -2073,6 +2075,7 @@ async function aiRead(root, mode) {
     }
     const tx = root.querySelector("#evText");
     const okBox = b => Array.isArray(b) && b.length === 4 && b.every(v => typeof v === "number" && v >= 0 && v <= 1) && b[2] - b[0] > 0.05 && b[3] - b[1] > 0.05;
+    aiMenu = Array.isArray(res?.menu) ? res.menu.filter(n => Number.isInteger(n)) : [];
     aiNoInfo = Array.isArray(res?.noinfo) ? res.noinfo.filter(n => Number.isInteger(n)) : [];
     aiCrops = Array.isArray(res?.crops) ? res.crops.map(b => okBox(b) ? b : null) : null;
     aiLogo = Array.isArray(res?.logo) && res.logo.length === 5 && Number.isInteger(res.logo[0]) && okBox(res.logo.slice(1)) ? res.logo : null;
@@ -2122,6 +2125,7 @@ function openEditor(r) {
       await addEdit({ rid: r.id, field: "verdict", chicken, meat, ...(nameChanged ? { name: newName } : {}), ...(enChanged && newEn ? { en: newEn } : {}), ...(typesChanged ? { types } : {}), ...(countryChanged ? { country } : {}), ...(mNote ? { note: mNote } : {}), evidence, at: Date.now() });
       const myLogo = await uploadPickedLogo().catch(() => null);
       if (myLogo || (pendingLogoId && !r.logo)) await addEdit({ rid: r.id, field: "logo", assetId: myLogo || pendingLogoId, at: Date.now() + 1 });
+      if (pendingMenuIds.length) { await addEdit({ rid: r.id, field: "menu", items: [], imgs: pendingMenuIds, pending: true, at: Date.now() + 2 }); setTimeout(processPendingMenus, 1500); }
       openIds.add(r.id); showDone("انحفظ التعديل على " + r.name);
     } catch (e) { msg.textContent = "❌ ما انحفظ: " + (e.message || e.code || "خطأ"); msg.style.color = "var(--no)"; btn.disabled = false; }
   };
@@ -2284,6 +2288,7 @@ document.getElementById("addBtn").onclick = () => {
         const myLogo = await uploadPickedLogo().catch(() => null);
         const lg = myLogo || (!d?.logo ? pendingLogoId : null);
         if (lg) await addEdit({ rid: dupId, field: "logo", assetId: lg, at: Date.now() + 1 });
+        if (pendingMenuIds.length) { await addEdit({ rid: dupId, field: "menu", items: [], imgs: pendingMenuIds, pending: true, at: Date.now() + 2 }); setTimeout(processPendingMenus, 1500); }
         openIds.add(dupId);
         showDone("حدّثت «" + (d?.name || name) + "» بالمصدر الجديد" + (lg ? " واللوجو" : ""));
         return;
@@ -2297,6 +2302,7 @@ document.getElementById("addBtn").onclick = () => {
       await addEdit({ rid, field: "add", name, en, types, ...(country ? { country } : {}), ...(mNote ? { note: mNote } : {}), meat: getOpt(sheet, "meat"), chicken: getOpt(sheet, "chicken"), evidence, at: Date.now() });
       const myLogo = await uploadPickedLogo().catch(() => null);
       if (myLogo || pendingLogoId) await addEdit({ rid, field: "logo", assetId: myLogo || pendingLogoId, at: Date.now() + 1 });
+      if (pendingMenuIds.length) { await addEdit({ rid: rid, field: "menu", items: [], imgs: pendingMenuIds, pending: true, at: Date.now() + 2 }); setTimeout(processPendingMenus, 1500); }
       if (kind !== section) { section = kind; active = filtersFor(section)[0].id; }
       showDone("انضاف " + name);
     } catch (e) { msg.textContent = "❌ ما انحفظ: " + (e.message || e.code || "خطأ"); msg.style.color = "var(--no)"; btn.disabled = false; }
@@ -2447,7 +2453,8 @@ async function aiCropOld() {
 
 // ===== ترتيب أدلة اللي انضافت بدون Claude (للمالك، بالخلفية) =====
 const EVFIX_PROMPT = `هذي صورة انرسلت كدليل لمصادر اللحم والدجاج لمطعم (غالباً سكرين شوت من إنستقرام).
-رد JSON بس بهالشكل: {"info": true, "text": "...", "box": [0.1, 0, 0.6, 1]}
+رد JSON بس بهالشكل: {"kind": "evidence", "info": true, "text": "...", "box": [0.1, 0, 0.6, 1]}
+- kind: "evidence" إذا فيها كلام عن مصادر اللحم أو الدجاج، "menu" إذا هي منيو (قائمة أطباق وأسعار)، "logo" إذا هي صفحة بروفايل أو لوجو بس، "other" غير كذا.
 - info: true إذا فيها كلام عن مصدر اللحم أو الدجاج أو بلده. false إذا ما فيها (مثل صفحة بروفايل انرسلت عشان اللوجو بس).
 - text: الكلام اللي عن المصادر حرفياً ومختصر، أو "".
 - box: [top, left, bottom, right] كنسب 0-1 حول جزء المصادر، أو null إذا الصورة كلها مفيدة أو info=false.`;
@@ -2455,7 +2462,7 @@ let aiFixRunning = false;
 async function aiFixOthers() {
   if (aiFixRunning || !amOwner || !db || !assets || !sampleFn) return;
   if (aiCropRunning) { setTimeout(aiFixOthers, 3000); return; }
-  const todo = edits.filter(e => !e.aiFix3 && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
+  const todo = edits.filter(e => !e.aiFix4 && ["add", "verdict"].includes(e.field) && (e.evidence || []).some(x => x.type === "image" && x.assetId) && !(e.evidence || []).some(x => x.type === "text"));
   if (!todo.length) return;
   aiFixRunning = true; let n = 0;
   toast(`🔎 أرتب أدلة ${todo.length} مطعم انضافت بدون Claude…`);
@@ -2470,7 +2477,12 @@ async function aiFixOthers() {
         try { r = await sampleFn.json(EVFIX_PROMPT, { images: [bl] }); } catch (er) { r = await sampleFn.json(EVFIX_PROMPT, { images: [bl], modelTier: "complex" }); }
         res.push(r || {});
       }
-      const useful = res.map(r => r.info !== false);
+      const menuIdx = res.map((q, i) => q.kind === "menu" && q.info !== true ? i : -1).filter(i => i >= 0);
+      const useful = res.map((q, i) => q.info !== false && !menuIdx.includes(i));
+      if (menuIdx.length && useful.some(Boolean) && !menuOf(restaurants().find(x => x.id === e.rid) || {})) {
+        await addEdit({ rid: e.rid, field: "menu", items: [], imgs: menuIdx.map(i => imgs[i].orig || imgs[i].assetId), pending: true, at: Date.now() });
+        setTimeout(processPendingMenus, 1500);
+      }
       const keep = imgs.map((x, i) => i).filter(i => useful[i] || !useful.some(Boolean));
       const ev = [];
       for (const i of keep) {
@@ -2485,7 +2497,7 @@ async function aiFixOthers() {
       const t = typeof r?.text === "string" ? r.text.trim() : "";
       if (t) ev.push({ type: "text", text: "من الصورة: «" + t.slice(0, 600) + "»" });
       const hidden = imgs.filter((x, i) => !keep.includes(i)).map(x => x.assetId);
-      await db.doc("edits/" + e.id).update({ evidence: ev, aiFix3: true, aiCropped: true, aiFixDbg: JSON.stringify(res).slice(0, 900), ...(hidden.length ? { logoOnly: hidden } : {}) });
+      await db.doc("edits/" + e.id).update({ evidence: ev, aiFix4: true, aiCropped: true, aiFixDbg: JSON.stringify(res).slice(0, 900), ...(hidden.length ? { logoOnly: hidden } : {}) });
       n++;
     } catch (err) { console.warn("aiFix", err); toast("⚠️ ما قدرت أرتب «" + (restaurants().find(r => r.id === e.rid)?.name || "") + "»: " + String(err?.code || err?.message || err).slice(0, 60)); }
   }
