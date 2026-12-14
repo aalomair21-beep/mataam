@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حلال · الإحصائيات</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg: #0d1b3a; --card: #14264f; --ink: #fff; --muted: #a9b8dc; --gold: #f2c14e; --blue: #4a8dff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "SF Arabic", "Geeza Pro", Tahoma, sans-serif; padding: calc(16px + env(safe-area-inset-top)) 16px 30px; }
+  h1 { text-align: center; margin: 4px 0 4px; font-size: 26px; }
+  .sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .tabs { display: flex; gap: 6px; background: var(--card); padding: 5px; border-radius: 16px; margin-bottom: 16px; }
+  .tabs button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 15px; padding: 10px 0; border-radius: 12px; }
+  .tabs button.on { background: var(--blue); color: #fff; box-shadow: inset 0 0 0 2px var(--gold); }
+  .big { background: var(--card); border-radius: 22px; padding: 22px 16px; text-align: center; margin-bottom: 14px; border: 2px solid var(--gold); }
+  .big .n { font-size: 56px; font-weight: 900; line-height: 1.1; }
+  .big .l { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .box { background: var(--card); border-radius: 18px; padding: 14px 6px; text-align: center; }
+  .box .e { font-size: 26px; }
+  .box .n { font-size: 28px; font-weight: 900; margin: 2px 0; }
+  .box .l { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 18px; background: var(--card); border-radius: 16px; padding: 12px 14px; }
+  .err { display: none; background: #5a1d24; border-radius: 16px; padding: 14px; line-height: 1.8; margin-top: 14px; }
+  .err b { color: var(--gold); }
+  a { color: var(--gold); }
+</style>
+</head>
+<body>
+<h1>📊 كم واحد فتح «حلال»</h1>
+<div class="sub" id="upd">…</div>
+<div class="tabs" id="tabs">
+  <button data-p="today" class="on">اليوم</button>
+  <button data-p="week">الأسبوع</button>
+  <button data-p="month">الشهر</button>
+  <button data-p="all">الكل</button>
+</div>
+<div class="big"><div class="n" id="tot">…</div><div class="l">مرة انفتح التطبيق</div></div>
+<div class="row">
+  <div class="box"><div class="e">📱</div><div class="n" id="app">…</div><div class="l">من الأيقونة<br>بالشاشة الرئيسية</div></div>
+  <div class="box"><div class="e">👀</div><div class="n" id="view">…</div><div class="l">نسخة التصفّح<br>(بدون تسجيل)</div></div>
+  <div class="box"><div class="e">🔗</div><div class="n" id="link">…</div><div class="l">فتحوا الرابط<br>من سفاري</div></div>
+</div>
+<div class="err" id="err">⚠️ الأرقام ما وصلت. لازم تفعّل خيار وحد في GoatCounter (مرة وحدة بس):<br>
+افتح <a href="https://halalkw.goatcounter.com/settings/main" target="_blank" rel="noopener">إعدادات GoatCounter</a>، وفعّل <b>Allow adding visitor counts on your website</b>، واضغط <b>Save</b>. بعدها ارجع هني وحدّث الصفحة.</div>
+<div class="note">💡 الرقم يحسب <b>كم مرة انفتح</b>، مو كم شخص. يعني إذا واحد فتحه ٣ مرات، ينحسب ٣.<br>
+الأرقام تتحدّث كل ما تفتح هالصفحة.</div>
+<script>
+const BASE = "https://halalkw.goatcounter.com/counter/";
+const PATHS = { app: "/فتح-التطبيق", view: "/تصفح", link: "/زيارة-الرابط" };
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function startOf(p) {
+  if (p === "all") return "";
+  const d = new Date();
+  if (p === "week") d.setDate(d.getDate() - 6);
+  if (p === "month") d.setDate(d.getDate() - 29);
+  return ymd(d);
+}
+async function count(path, start) {
+  const u = BASE + encodeURIComponent(path) + ".json" + (start ? "?start=" + start : "");
+  const r = await fetch(u, { cache: "no-store" });
+  if (r.status === 404) return 0;
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  return Number(String(j.count_unformatted ?? j.count ?? 0).replace(/[^\d]/g, "")) || 0;
+}
+const fmt = n => n.toLocaleString("ar-KW");
+async function load(p) {
+  ["tot", "app", "view", "link"].forEach(id => document.getElementById(id).textContent = "…");
+  const s = startOf(p);
+  try {
+    const [a, v, l] = await Promise.all([count(PATHS.app, s), count(PATHS.view, s), count(PATHS.link, s)]);
+    document.getElementById("app").textContent = fmt(a);
+    document.getElementById("view").textContent = fmt(v);
+    document.getElementById("link").textContent = fmt(l);
+    document.getElementById("tot").textContent = fmt(a + v + l);
+    document.getElementById("err").style.display = "none";
+    const t = new Date();
+    document.getElementById("upd").textContent = "آخر تحديث: " + t.toLocaleTimeString("ar-KW", { hour: "numeric", minute: "2-digit" });
+  } catch (e) {
+    ["tot", "app", "view", "link"].forEach(id => document.getElementById(id).textContent = "—");
+    document.getElementById("err").style.display = "block";
+    document.getElementById("upd").textContent = "";
+  }
+}
+document.getElementById("tabs").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  load(b.dataset.p);
+};
+load("today");
+</script>
+</body>
+</html>
