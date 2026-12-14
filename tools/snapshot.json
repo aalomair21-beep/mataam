@@ -5151,5 +5151,32 @@
 "text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
 }
 ]
+},
+{
+"rid": "substore",
+"field": "verdict",
+"meat": "unk",
+"chicken": "unk",
+"at": 1797190997919,
+"evidence": []
+},
+{
+"rid": "umxmzay7u",
+"field": "add",
+"name": "دايت فيوجر",
+"en": "Future Diet",
+"types": [
+"صحي"
+],
+"meat": "no",
+"chicken": "ok",
+"note": "✅ دجاج: الكويت · ❌ لحوم: أستراليا",
+"at": 1797234980539,
+"evidence": [
+{
+"type": "text",
+"text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
+}
+]
 }
 ]
