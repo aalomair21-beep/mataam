@@ -37,8 +37,10 @@
   <button data-p="month">الشهر</button>
   <button data-p="all">الكل</button>
 </div>
-<div class="big"><div class="n" id="tot">…</div><div class="l">مرة انفتح التطبيق</div></div>
-<div class="row">
+<div class="big"><div class="n" id="dev">…</div><div class="l">📱 جهاز فتح «حلال» <span id="devp"></span></div></div>
+<div class="big" style="border-color:transparent"><div class="n" id="tot" style="font-size:42px">…</div><div class="l">مرة انفتح التطبيق</div></div>
+<div class="row" style="grid-template-columns:repeat(2,1fr)">
+  <div class="box"><div class="e">✏️</div><div class="n" id="full">…</div><div class="l">من الأيقونة<br>النسخة الكاملة</div></div>
   <div class="box"><div class="e">📱</div><div class="n" id="app">…</div><div class="l">من الأيقونة<br>بالشاشة الرئيسية</div></div>
   <div class="box"><div class="e">👀</div><div class="n" id="view">…</div><div class="l">نسخة التصفّح<br>(بدون تسجيل)</div></div>
   <div class="box"><div class="e">🔗</div><div class="n" id="link">…</div><div class="l">فتحوا الرابط<br>من سفاري</div></div>
@@ -46,10 +48,12 @@
 <div class="err" id="err">⚠️ الأرقام ما وصلت. لازم تفعّل خيار وحد في GoatCounter (مرة وحدة بس):<br>
 افتح <a href="https://halalkw.goatcounter.com/settings/main" target="_blank" rel="noopener">إعدادات GoatCounter</a>، وفعّل <b>Allow adding visitor counts on your website</b>، واضغط <b>Save</b>. بعدها ارجع هني وحدّث الصفحة.</div>
 <div class="note">💡 الرقم يحسب <b>كم مرة انفتح</b>، مو كم شخص. يعني إذا واحد فتحه ٣ مرات، ينحسب ٣.<br>
+📱 <b>الأجهزة</b> بدأ عدّها من ١٨ ديسمبر: كل جهاز ينحسب مرة وحدة أول ما يفتح التطبيق. فالرقم بيكبر مع الأيام لين يوصل للعدد الحقيقي.<br>
+ملاحظة: إذا نفس الجوال فتح الرابط من سفاري ومرة من الأيقونة، ينحسب جهازين.<br>
 الأرقام تتحدّث كل ما تفتح هالصفحة.</div>
 <script>
 const BASE = "https://halalkw.goatcounter.com/counter/";
-const PATHS = { app: "/فتح-التطبيق", view: "/تصفح", link: "/زيارة-الرابط" };
+const PATHS = { app: "/فتح-التطبيق", view: "/تصفح", link: "/زيارة-الرابط", full: "/فتح-الكاملة", dev: "/جهاز-جديد" };
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function startOf(p) {
@@ -69,19 +73,23 @@ async function count(path, start) {
 }
 const fmt = n => n.toLocaleString("ar-KW");
 async function load(p) {
-  ["tot", "app", "view", "link"].forEach(id => document.getElementById(id).textContent = "…");
+  const IDS = ["tot", "app", "view", "link", "full", "dev"];
+  IDS.forEach(id => document.getElementById(id).textContent = "…");
   const s = startOf(p);
   try {
-    const [a, v, l] = await Promise.all([count(PATHS.app, s), count(PATHS.view, s), count(PATHS.link, s)]);
+    const [a, v, l, f, d] = await Promise.all([count(PATHS.app, s), count(PATHS.view, s), count(PATHS.link, s), count(PATHS.full, s), count(PATHS.dev, s)]);
+    document.getElementById("full").textContent = fmt(f);
+    document.getElementById("dev").textContent = fmt(d);
+    document.getElementById("devp").textContent = { today: "(جديد اليوم)", week: "(جديد هالأسبوع)", month: "(جديد هالشهر)", all: "" }[p];
     document.getElementById("app").textContent = fmt(a);
     document.getElementById("view").textContent = fmt(v);
     document.getElementById("link").textContent = fmt(l);
-    document.getElementById("tot").textContent = fmt(a + v + l);
+    document.getElementById("tot").textContent = fmt(a + v + l + f);
     document.getElementById("err").style.display = "none";
     const t = new Date();
     document.getElementById("upd").textContent = "آخر تحديث: " + t.toLocaleTimeString("ar-KW", { hour: "numeric", minute: "2-digit" });
   } catch (e) {
-    ["tot", "app", "view", "link"].forEach(id => document.getElementById(id).textContent = "—");
+    IDS.forEach(id => document.getElementById(id).textContent = "—");
     document.getElementById("err").style.display = "block";
     document.getElementById("upd").textContent = "";
   }
@@ -91,7 +99,8 @@ document.getElementById("tabs").onclick = e => {
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
   load(b.dataset.p);
 };
-load("today");
+document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.p === "all"));
+load("all");
 </script>
 </body>
 </html>

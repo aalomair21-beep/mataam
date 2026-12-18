@@ -52,15 +52,23 @@
     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   var path = standalone ? "/فتح-التطبيق" : "/زيارة-الرابط";
   var done = false, go = function () { if (!done && standalone) { done = true; location.replace(target); } };
-  if (standalone) go();
+  var GC = "https://halalkw.goatcounter.com/count?p=";
+  try {
+    if ((!standalone || pref === "full") && !localStorage.getItem("halal-dev")) {
+      localStorage.setItem("halal-dev", String(Date.now()));
+      new Image().src = GC + encodeURIComponent("/جهاز-جديد") + "&t=" + encodeURIComponent("جهاز جديد") + "&s=" + screen.width + "&rnd=" + Math.random().toString(36).slice(2);
+    }
+  } catch (e) {}
   try {
     var px = new Image();
     px.onload = px.onerror = go;
-    if (!standalone) px.src = "https://halalkw.goatcounter.com/count?p=" + encodeURIComponent(path) +
-      "&t=" + encodeURIComponent(standalone ? "فتح التطبيق" : "زيارة الرابط") +
+    var openPath = standalone ? (pref === "full" ? "/فتح-الكاملة" : "/فتح-التطبيق") : path;
+    if (!standalone || pref === "full") px.src = GC + encodeURIComponent(openPath) +
+      "&t=" + encodeURIComponent(openPath.slice(1).replace(/-/g, " ")) +
       "&r=" + encodeURIComponent(document.referrer) + "&s=" + screen.width + "&rnd=" + Math.random().toString(36).slice(2);
-  } catch (e) {}
-  setTimeout(go, 900);
+    else go();
+  } catch (e) { go(); }
+  setTimeout(go, 700);
 </script>
 </body>
 </html>
