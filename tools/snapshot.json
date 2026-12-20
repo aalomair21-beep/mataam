@@ -5536,5 +5536,41 @@
 "text": "📷 صورة الدليل موجودة بالنسخة الكاملة"
 }
 ]
+},
+{
+"rid": "umxupg1gy",
+"field": "add",
+"name": "باد بن",
+"en": "Bad Bun",
+"types": [
+"برجر"
+],
+"meat": "ok",
+"chicken": "ok",
+"at": 1797702151283,
+"evidence": [
+{
+"type": "text",
+"text": "جوابك: تم تغيير المصادر وصارت اللحوم كلها ذبح الكويت"
+}
+]
+},
+{
+"rid": "umxw17ioq",
+"field": "add",
+"name": "سمارت فوود",
+"en": "Smart Food",
+"types": [
+"ملاحم"
+],
+"meat": "ok",
+"chicken": "ok",
+"at": 1797782375258,
+"evidence": [
+{
+"type": "text",
+"text": "جوابك: كل اللحوم ( كويتية )"
+}
+]
 }
 ]
