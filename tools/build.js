@@ -27,6 +27,7 @@ s=s.replace("</style>", css+"</style>");
 s=s.replace(/<body([^>]*)>/, (m,a)=>`<body${a.replace(/class="([^"]*)"/,'class="$1 view"')}${/class=/.test(a)?"":' class="view"'}>
 <div class="viewbar">👀 هذي نسخة التصفّح، تفتح لأي أحد بدون تسجيل<small>آخر تحديث: ${stamp}</small><a href="index.html?mode=full">✏️ تبي تضيف أو تعدّل؟ النسخة الكاملة</a><small>(إذا ضغطته، الأيقونة بتفتح لك النسخة الكاملة على طول بعدين)</small></div>`);
 s=s.replace("(async () => {", "window.HALAL_SNAP = "+JSON.stringify(snap)+";\n(async () => {\n  if (window.HALAL_SNAP) { edits = window.HALAL_SNAP.map((e, i) => ({ id: \"s\" + i, ...e })); try { loadRules(); } catch (e) {} render(); try { checkNews(); } catch (e) {} return; }");
-// goatcounter
-s=s.replace("</body>", `<script>try{var px=new Image();var sa=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(!localStorage.getItem("halal-dev")){localStorage.setItem("halal-dev",String(Date.now()));new Image().src="https://halalkw.goatcounter.com/count?p="+encodeURIComponent("/جهاز-جديد")+"&t="+encodeURIComponent("جهاز جديد")+"&rnd="+Math.random().toString(36).slice(2);}px.src="https://halalkw.goatcounter.com/count?p="+encodeURIComponent(sa?"/فتح-التطبيق":"/تصفح")+"&t="+encodeURIComponent(sa?"فتح التطبيق":"تصفح")+"&s="+screen.width+"&rnd="+Math.random().toString(36).slice(2);}catch(e){}</script>\n</body>`);
+// goatcounter: عدّ الاستخدام بدون أسماء
+const TRACK=fs.readFileSync(__dirname+"/track.js","utf8");
+s=s.replace("</body>", "<script>"+TRACK+"</script>\n</body>");
 fs.writeFileSync(__dirname+"/../app.html", s);

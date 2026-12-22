@@ -6,101 +6,233 @@
 <title>حلال · الإحصائيات</title>
 <meta name="robots" content="noindex">
 <style>
-  :root { --bg: #0d1b3a; --card: #14264f; --ink: #fff; --muted: #a9b8dc; --gold: #f2c14e; --blue: #4a8dff; }
+  :root { --bg: #0d1b3a; --card: #14264f; --card2: #1a3062; --ink: #fff; --muted: #a9b8dc; --gold: #f2c14e; --blue: #4a8dff; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "SF Arabic", "Geeza Pro", Tahoma, sans-serif; padding: calc(16px + env(safe-area-inset-top)) 16px 30px; }
-  h1 { text-align: center; margin: 4px 0 4px; font-size: 26px; }
-  .sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 18px; }
-  .tabs { display: flex; gap: 6px; background: var(--card); padding: 5px; border-radius: 16px; margin-bottom: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "SF Arabic", "Geeza Pro", Tahoma, sans-serif; padding: calc(16px + env(safe-area-inset-top)) 14px 40px; }
+  h1 { text-align: center; margin: 4px 0; font-size: 25px; }
+  h2 { font-size: 18px; margin: 26px 4px 10px; }
+  .sub { text-align: center; color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 6px; background: var(--card); padding: 5px; border-radius: 16px; margin-bottom: 14px; position: sticky; top: 8px; z-index: 5; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
   .tabs button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 15px; padding: 10px 0; border-radius: 12px; }
   .tabs button.on { background: var(--blue); color: #fff; box-shadow: inset 0 0 0 2px var(--gold); }
-  .big { background: var(--card); border-radius: 22px; padding: 22px 16px; text-align: center; margin-bottom: 14px; border: 2px solid var(--gold); }
-  .big .n { font-size: 56px; font-weight: 900; line-height: 1.1; }
-  .big .l { color: var(--muted); font-size: 15px; margin-top: 4px; }
-  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .box { background: var(--card); border-radius: 18px; padding: 14px 6px; text-align: center; }
-  .box .e { font-size: 26px; }
-  .box .n { font-size: 28px; font-weight: 900; margin: 2px 0; }
+  .big { background: var(--card); border-radius: 22px; padding: 18px 14px; text-align: center; margin-bottom: 12px; border: 2px solid var(--gold); }
+  .big .n { font-size: 52px; font-weight: 900; line-height: 1.1; }
+  .big .l { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+  .row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .box { background: var(--card); border-radius: 18px; padding: 12px 6px; text-align: center; }
+  .box .e { font-size: 24px; }
+  .box .n { font-size: 26px; font-weight: 900; margin: 2px 0; }
   .box .l { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-  .note { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 18px; background: var(--card); border-radius: 16px; padding: 12px 14px; }
-  .err { display: none; background: #5a1d24; border-radius: 16px; padding: 14px; line-height: 1.8; margin-top: 14px; }
-  .err b { color: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 12px 14px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 8px; margin: 7px 0; font-size: 14px; }
+  .bar .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .t { height: 12px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+  .bar .t i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), #7fb0ff); border-radius: 99px; }
+  .bar.top .t i { background: linear-gradient(90deg, var(--gold), #ffe08a); }
+  .bar .v { text-align: left; font-weight: 800; }
+  .dev { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 0; border-bottom: 1px solid var(--card2); font-size: 14px; }
+  .dev:last-child { border-bottom: 0; }
+  .dev b { font-size: 15px; }
+  .dev .m { color: var(--muted); font-size: 12.5px; grid-column: 1 / -1; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--gold); color: #3a2a00; margin-inline-start: 6px; }
+  .tag.gr { background: #2e7d4f; color: #fff; }
+  .tag.gy { background: #4a5a80; color: #fff; }
+  .empty { color: var(--muted); font-size: 13.5px; text-align: center; padding: 10px; }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 22px; background: var(--card); border-radius: 16px; padding: 12px 14px; }
+  .err { display: none; background: #5a1d24; border-radius: 16px; padding: 14px; line-height: 1.8; margin: 12px 0; }
+  .setup { background: var(--card); border: 2px dashed var(--gold); border-radius: 18px; padding: 14px; line-height: 1.9; margin: 14px 0; font-size: 14.5px; }
+  .setup input { width: 100%; padding: 12px; border-radius: 12px; border: 0; font-size: 15px; margin: 8px 0; direction: ltr; }
+  .setup button { border: 0; background: var(--blue); color: #fff; font: inherit; font-weight: 800; padding: 11px 16px; border-radius: 12px; }
+  .lnk { border: 0; background: none; color: var(--muted); text-decoration: underline; font: inherit; font-size: 13px; display: block; margin: 14px auto 0; }
   a { color: var(--gold); }
 </style>
 </head>
 <body>
-<h1>📊 كم واحد فتح «حلال»</h1>
+<h1>📊 إحصائيات «حلال»</h1>
 <div class="sub" id="upd">…</div>
 <div class="tabs" id="tabs">
-  <button data-p="today" class="on">اليوم</button>
+  <button data-p="today">اليوم</button>
   <button data-p="week">الأسبوع</button>
   <button data-p="month">الشهر</button>
-  <button data-p="all">الكل</button>
+  <button data-p="all" class="on">الكل</button>
 </div>
+
 <div class="big"><div class="n" id="dev">…</div><div class="l">📱 جهاز فتح «حلال» <span id="devp"></span></div></div>
-<div class="big" style="border-color:transparent"><div class="n" id="tot" style="font-size:42px">…</div><div class="l">مرة انفتح التطبيق</div></div>
-<div class="row" style="grid-template-columns:repeat(2,1fr)">
-  <div class="box"><div class="e">✏️</div><div class="n" id="full">…</div><div class="l">من الأيقونة<br>النسخة الكاملة</div></div>
-  <div class="box"><div class="e">📱</div><div class="n" id="app">…</div><div class="l">من الأيقونة<br>بالشاشة الرئيسية</div></div>
-  <div class="box"><div class="e">👀</div><div class="n" id="view">…</div><div class="l">نسخة التصفّح<br>(بدون تسجيل)</div></div>
+<div class="big" style="border-color:transparent"><div class="n" id="tot" style="font-size:40px">…</div><div class="l">مرة انفتح التطبيق</div></div>
+<div class="row">
+  <div class="box"><div class="e">✏️</div><div class="n" id="full">…</div><div class="l">الأيقونة<br>النسخة الكاملة</div></div>
+  <div class="box"><div class="e">📱</div><div class="n" id="app">…</div><div class="l">الأيقونة<br>نسخة التصفّح</div></div>
+  <div class="box"><div class="e">👀</div><div class="n" id="view">…</div><div class="l">نسخة التصفّح<br>من المتصفح</div></div>
   <div class="box"><div class="e">🔗</div><div class="n" id="link">…</div><div class="l">فتحوا الرابط<br>من سفاري</div></div>
 </div>
-<div class="err" id="err">⚠️ الأرقام ما وصلت. لازم تفعّل خيار وحد في GoatCounter (مرة وحدة بس):<br>
-افتح <a href="https://halalkw.goatcounter.com/settings/main" target="_blank" rel="noopener">إعدادات GoatCounter</a>، وفعّل <b>Allow adding visitor counts on your website</b>، واضغط <b>Save</b>. بعدها ارجع هني وحدّث الصفحة.</div>
-<div class="note">💡 الرقم يحسب <b>كم مرة انفتح</b>، مو كم شخص. يعني إذا واحد فتحه ٣ مرات، ينحسب ٣.<br>
-📱 <b>الأجهزة</b> بدأ عدّها من ١٨ ديسمبر: كل جهاز ينحسب مرة وحدة أول ما يفتح التطبيق. فالرقم بيكبر مع الأيام لين يوصل للعدد الحقيقي.<br>
-ملاحظة: إذا نفس الجوال فتح الرابط من سفاري ومرة من الأيقونة، ينحسب جهازين.<br>
-الأرقام تتحدّث كل ما تفتح هالصفحة.</div>
+<div class="err" id="err">⚠️ الأرقام ما وصلت. فعّل خيار وحد في GoatCounter (مرة وحدة):<br>افتح <a href="https://halalkw.goatcounter.com/settings/main" target="_blank" rel="noopener">الإعدادات</a>، وفعّل <b>Allow adding visitor counts on your website</b>، واضغط <b>Save</b>.</div>
+
+<div id="setup" class="setup" style="display:none">
+  🔑 <b>عشان تطلع لك التفاصيل</b> (الأجهزة، البحث، المطاعم، الأيام، الساعات، المدة) تحتاج مفتاح من GoatCounter مرة وحدة بس:<br>
+  ١. افتح <a href="https://halalkw.goatcounter.com/user/api" target="_blank" rel="noopener">صفحة المفاتيح بـ GoatCounter</a><br>
+  ٢. اضغط <b>New API token</b>، واكتب أي اسم، وفعّل <b>Read statistics</b> بس، واضغط <b>Create</b><br>
+  ٣. انسخ المفتاح الطويل وحطه هني 👇
+  <input id="tok" placeholder="الصق المفتاح هني" autocomplete="off">
+  <button id="tokSave" type="button">💾 احفظ</button>
+  <div style="font-size:12.5px;color:var(--muted)">المفتاح ينحفظ بجوالك بس، ومحد ثاني يشوفه.</div>
+</div>
+
+<div id="details" style="display:none">
+  <h2>📈 الفتح كل يوم</h2><div class="card" id="dTrend"></div>
+  <h2>📱 الأجهزة</h2><div class="card" id="dDev"></div>
+  <h2>📅 أكثر أيام يفتحون فيها</h2><div class="card" id="dDays"></div>
+  <h2>🕐 أكثر أوقات يفتحون فيها</h2><div class="card" id="dHours"></div>
+  <h2>⏱️ كم يطولون</h2><div class="card" id="dDur"></div>
+  <h2>🔍 أكثر شي يدوّرون عليه</h2><div class="card" id="dSearch"></div>
+  <h2>🍽️ أكثر مطاعم يفتحونها</h2><div class="card" id="dRest"></div>
+  <h2>🏷️ أكثر فلاتر يستخدمونها</h2><div class="card" id="dFilt"></div>
+  <h2>🎯 «شنو آكل؟»</h2><div class="card" id="dPick"></div>
+  <button class="lnk" id="tokDel" type="button">شيل المفتاح من هالجوال</button>
+</div>
+
+<div class="note">💡 الأرقام تتحدّث كل ما تفتح هالصفحة.<br>
+• «مرة انفتح» تحسب كل مرة، و«جهاز» يحسب كل جوال مرة وحدة.<br>
+• التفاصيل بدأ عدّها من ٢٢ ديسمبر. البحث والمطاعم والمدة والفلاتر تنحسب من <b>نسخة التصفّح</b> بس، لأن النسخة الكاملة داخل Claude ما يطلع منها شي.<br>
+• ما فيه أسماء: كل جوال له رقم عشوائي، مثل «k3x9q2».<br>
+• إذا نفس الجوال فتح من سفاري ومرة من الأيقونة، ينحسب جهازين.</div>
+
 <script>
-const BASE = "https://halalkw.goatcounter.com/counter/";
+const SITE = "https://halalkw.goatcounter.com";
 const PATHS = { app: "/فتح-التطبيق", view: "/تصفح", link: "/زيارة-الرابط", full: "/فتح-الكاملة", dev: "/جهاز-جديد" };
+const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-function startOf(p) {
-  if (p === "all") return "";
-  const d = new Date();
+const fmt = n => Number(n || 0).toLocaleString("ar-KW");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+let period = "all";
+function startDate(p) {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
   if (p === "week") d.setDate(d.getDate() - 6);
-  if (p === "month") d.setDate(d.getDate() - 29);
-  return ymd(d);
+  else if (p === "month") d.setDate(d.getDate() - 29);
+  else if (p === "all") return new Date(2026, 10, 1);
+  return d;
 }
 async function count(path, start) {
-  const u = BASE + encodeURIComponent(path) + ".json" + (start ? "?start=" + start : "");
+  const u = SITE + "/counter/" + encodeURIComponent(path) + ".json" + (start ? "?start=" + start : "");
   const r = await fetch(u, { cache: "no-store" });
   if (r.status === 404) return 0;
   if (!r.ok) throw new Error(r.status);
   const j = await r.json();
   return Number(String(j.count_unformatted ?? j.count ?? 0).replace(/[^\d]/g, "")) || 0;
 }
-const fmt = n => n.toLocaleString("ar-KW");
-async function load(p) {
+async function loadCounters(p) {
   const IDS = ["tot", "app", "view", "link", "full", "dev"];
-  IDS.forEach(id => document.getElementById(id).textContent = "…");
-  const s = startOf(p);
+  IDS.forEach(id => $(id).textContent = "…");
+  const s = p === "all" ? "" : ymd(startDate(p));
   try {
     const [a, v, l, f, d] = await Promise.all([count(PATHS.app, s), count(PATHS.view, s), count(PATHS.link, s), count(PATHS.full, s), count(PATHS.dev, s)]);
-    document.getElementById("full").textContent = fmt(f);
-    document.getElementById("dev").textContent = fmt(d);
-    document.getElementById("devp").textContent = { today: "(جديد اليوم)", week: "(جديد هالأسبوع)", month: "(جديد هالشهر)", all: "" }[p];
-    document.getElementById("app").textContent = fmt(a);
-    document.getElementById("view").textContent = fmt(v);
-    document.getElementById("link").textContent = fmt(l);
-    document.getElementById("tot").textContent = fmt(a + v + l + f);
-    document.getElementById("err").style.display = "none";
-    const t = new Date();
-    document.getElementById("upd").textContent = "آخر تحديث: " + t.toLocaleTimeString("ar-KW", { hour: "numeric", minute: "2-digit" });
+    $("app").textContent = fmt(a); $("view").textContent = fmt(v); $("link").textContent = fmt(l); $("full").textContent = fmt(f);
+    $("dev").textContent = fmt(d); $("tot").textContent = fmt(a + v + l + f);
+    $("devp").textContent = { today: "(جديد اليوم)", week: "(جديد هالأسبوع)", month: "(جديد هالشهر)", all: "" }[p];
+    $("err").style.display = "none";
+  } catch (e) { IDS.forEach(id => $(id).textContent = "—"); $("err").style.display = "block"; }
+}
+// ===== التفاصيل (بالمفتاح) =====
+const tok = () => { try { return localStorage.getItem("gc-token") || ""; } catch (e) { return ""; } };
+async function api(path, params) {
+  const u = new URL(SITE + "/api/v0" + path);
+  for (const [k, v] of Object.entries(params || {})) if (v !== undefined && v !== null && v !== "") u.searchParams.set(k, v);
+  const r = await fetch(u, { headers: { Authorization: "Bearer " + tok(), "Content-Type": "application/json" }, cache: "no-store" });
+  if (r.status === 401 || r.status === 403) throw new Error("token");
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+const iso = d => d.toISOString().slice(0, 13) + ":00:00Z";
+async function hitsFor(prefix, start, end) {
+  const out = []; let exclude = [];
+  for (let page = 0; page < 6; page++) {
+    const j = await api("/stats/hits", { start: iso(start), end: iso(end), filter: prefix, limit: 100, daily: true, exclude_paths: exclude.join(",") });
+    const all = j.hits || [];
+    out.push(...all.filter(h => String(h.path || "").startsWith(prefix)));
+    if (!j.more || !all.length) break;
+    exclude = exclude.concat(all.map(h => h.path_id));
+  }
+  return out;
+}
+const valOf = h => Number(h.count ?? h.count_unique ?? 0) || 0;
+const lbl = (h, prefix) => { const s = String(h.path).slice(prefix.length); try { return decodeURIComponent(s); } catch (e) { return s; } };
+function bars(el, rows, opts = {}) {
+  if (!rows.length) { el.innerHTML = `<div class="empty">ما فيه شي للحين بهالفترة</div>`; return; }
+  const mx = Math.max(...rows.map(r => r[1])) || 1;
+  el.innerHTML = rows.map((r, i) => `<div class="bar${i === 0 && opts.top !== false ? " top" : ""}"><span class="k">${esc(r[0])}</span><span class="t"><i style="width:${Math.max(4, r[1] / mx * 100)}%"></i></span><span class="v">${fmt(r[1])}</span></div>`).join("");
+}
+const dayVal = s => s.daily ?? (s.hourly || []).reduce((a, b) => a + b, 0);
+const daysOf = h => (h.stats || []).filter(s => dayVal(s) > 0).map(s => s.day).sort();
+function agoTxt(day) {
+  if (!day) return "";
+  const d = new Date(day + "T12:00:00"), t = new Date(); t.setHours(12, 0, 0, 0);
+  const n = Math.round((t - d) / 864e5);
+  return n <= 0 ? "اليوم" : n === 1 ? "أمس" : n < 7 ? "قبل " + n + " أيام" : AR_DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+}
+const DIDS = ["dTrend", "dDev", "dDays", "dHours", "dDur", "dSearch", "dRest", "dFilt", "dPick"];
+async function loadDetails(p) {
+  if (!tok()) { $("setup").style.display = "block"; $("details").style.display = "none"; return; }
+  $("setup").style.display = "none"; $("details").style.display = "block";
+  const st = startDate(p), en = new Date(Date.now() + 3600e3);
+  DIDS.forEach(id => $(id).innerHTML = `<div class="empty">⏳</div>`);
+  try {
+    const [dev, days, hrs, dur, srch, rest, filt, pick, opens] = await Promise.all([
+      hitsFor("/جهاز/", st, en), hitsFor("/يوم/", st, en), hitsFor("/ساعة/", st, en), hitsFor("/مدة/", st, en),
+      hitsFor("/بحث/", st, en), hitsFor("/مطعم/", st, en), hitsFor("/فلتر/", st, en), hitsFor("/شنو-آكل/", st, en),
+      Promise.all(["/فتح-التطبيق", "/تصفح", "/زيارة-الرابط", "/فتح-الكاملة"].map(x => hitsFor(x, st, en))).then(a => a.flat())
+    ]);
+    // الفتح كل يوم
+    const perDay = {};
+    for (const h of opens) for (const s of h.stats || []) perDay[s.day] = (perDay[s.day] || 0) + dayVal(s);
+    const dk = Object.keys(perDay).filter(d => perDay[d] > 0).sort().slice(-14).reverse();
+    bars($("dTrend"), dk.map(d => { const x = new Date(d + "T12:00:00"); return [AR_DAYS[x.getDay()] + " " + x.getDate() + "/" + (x.getMonth() + 1), perDay[d]]; }), { top: false });
+    // الأجهزة
+    const devs = dev.map(h => { const ds = daysOf(h); return { id: lbl(h, "/جهاز/"), title: h.title || "", n: valOf(h), days: ds.length, last: ds[ds.length - 1], first: ds[0] }; }).sort((a, b) => b.n - a.n);
+    $("dDev").innerHTML = devs.length ? `<div class="empty" style="text-align:right;padding:2px 0 6px">${fmt(devs.length)} جهاز فتح بهالفترة</div>` + devs.slice(0, 50).map(d => {
+      const tag = d.days >= 5 ? `<span class="tag">🔥 يرجع دايماً</span>` : d.days >= 2 ? `<span class="tag gr">🔁 فتح ${fmt(d.days)} أيام</span>` : `<span class="tag gy">يوم واحد</span>`;
+      const [k, w] = d.title.split(" · ");
+      return `<div class="dev"><b>${esc(k || "جهاز")} <span style="color:var(--muted);font-weight:400;font-size:12px">${esc(d.id)}</span>${tag}</b><span style="font-weight:900">${fmt(d.n)} مرة</span><span class="m">${w ? esc(w) + " · " : ""}آخر مرة: ${agoTxt(d.last)}${d.first && d.first !== d.last ? " · أول مرة: " + agoTxt(d.first) : ""}</span></div>`;
+    }).join("") : `<div class="empty">ما فيه أجهزة للحين بهالفترة (العدّ بدأ من ٢٢ ديسمبر)</div>`;
+    // الأيام
+    bars($("dDays"), days.map(h => [lbl(h, "/يوم/"), valOf(h)]).sort((a, b) => b[1] - a[1]));
+    // الساعات → فترات
+    const PER = [["🌅 الصبح (5–11)", n => n >= 5 && n < 11], ["☀️ الظهر (11–3)", n => n >= 11 && n < 15], ["🌇 العصر (3–6)", n => n >= 15 && n < 18], ["🌆 المغرب (6–9)", n => n >= 18 && n < 21], ["🌙 الليل (9–12)", n => n >= 21], ["🌃 بعد نص الليل (12–5)", n => n < 5]];
+    const per = {}, hourMap = {};
+    for (const h of hrs) { const n = Number(lbl(h, "/ساعة/")), v = valOf(h); hourMap[n] = (hourMap[n] || 0) + v; const k = PER.find(x => x[1](n)); if (k) per[k[0]] = (per[k[0]] || 0) + v; }
+    bars($("dHours"), Object.entries(per).sort((a, b) => b[1] - a[1]));
+    const pk = Object.entries(hourMap).sort((a, b) => b[1] - a[1])[0];
+    if (pk) { const h = Number(pk[0]), h12 = h % 12 || 12, part = h < 5 ? "بعد نص الليل" : h < 12 ? "الصبح" : h < 15 ? "الظهر" : h < 18 ? "العصر" : h < 21 ? "المغرب" : "بالليل";
+      $("dHours").insertAdjacentHTML("beforeend", `<div class="empty">⭐ أكثر ساعة: ${h12} ${part} (${fmt(pk[1])} مرة)</div>`); }
+    // المدة
+    const ORDER = ["أقل من دقيقة", "1 إلى 5 دقايق", "5 إلى 15 دقيقة", "أكثر من 15 دقيقة"];
+    const durMap = Object.fromEntries(dur.map(h => [lbl(h, "/مدة/"), valOf(h)]));
+    bars($("dDur"), ORDER.filter(k => durMap[k]).map(k => [k, durMap[k]]), { top: false });
+    // البحث، المطاعم، الفلاتر، شنو آكل
+    const top = (arr, pre, n) => arr.map(h => [lbl(h, pre), valOf(h)]).sort((a, b) => b[1] - a[1]).slice(0, n);
+    bars($("dSearch"), top(srch, "/بحث/", 15));
+    bars($("dRest"), top(rest, "/مطعم/", 15));
+    bars($("dFilt"), top(filt, "/فلتر/", 10));
+    bars($("dPick"), top(pick, "/شنو-آكل/", 10));
   } catch (e) {
-    IDS.forEach(id => document.getElementById(id).textContent = "—");
-    document.getElementById("err").style.display = "block";
-    document.getElementById("upd").textContent = "";
+    const m = e.message === "token" ? "🔑 المفتاح غلط أو ما فيه صلاحية <b>Read statistics</b>. اضغط «شيل المفتاح» تحت وحط مفتاح جديد." : "⚠️ ما قدرت أجيب التفاصيل الحين (" + esc(e.message) + "). حدّث الصفحة بعد شوي.";
+    DIDS.forEach(id => $(id).innerHTML = "");
+    $("dTrend").innerHTML = `<div class="empty">${m}</div>`;
   }
 }
-document.getElementById("tabs").onclick = e => {
+function loadAll() {
+  loadCounters(period); loadDetails(period);
+  $("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-KW", { hour: "numeric", minute: "2-digit" });
+}
+$("tabs").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
-  load(b.dataset.p);
+  period = b.dataset.p; loadAll();
 };
-document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.p === "all"));
-load("all");
+$("tokSave").onclick = () => { const v = $("tok").value.trim(); if (!v) return; try { localStorage.setItem("gc-token", v); } catch (e) {} loadAll(); };
+$("tokDel").onclick = () => { try { localStorage.removeItem("gc-token"); } catch (e) {} loadAll(); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loadAll(); });
+loadAll();
 </script>
 </body>
 </html>

@@ -67,6 +67,16 @@
       "&t=" + encodeURIComponent(openPath.slice(1).replace(/-/g, " ")) +
       "&r=" + encodeURIComponent(document.referrer) + "&s=" + screen.width + "&rnd=" + Math.random().toString(36).slice(2);
     else go();
+    if (!standalone || pref === "full") {
+      var did = localStorage.getItem("halal-did");
+      if (!did) { did = Math.random().toString(36).slice(2, 8); localStorage.setItem("halal-did", did); }
+      var DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], nw = new Date(), ua = navigator.userAgent;
+      var kind = /iPhone/.test(ua) ? "آيفون" : /iPad/.test(ua) ? "آيباد" : /Android/.test(ua) ? "أندرويد" : /Mac/.test(ua) ? "ماك" : /Windows/.test(ua) ? "ويندوز" : "جهاز";
+      var ev = function (p, t) { new Image().src = GC + encodeURIComponent(p) + "&t=" + encodeURIComponent(t) + "&e=true&rnd=" + Math.random().toString(36).slice(2); };
+      ev("/جهاز/" + did, kind + " · " + (standalone ? "أيقونة (الكاملة)" : "سفاري"));
+      ev("/يوم/" + DAYS[nw.getDay()], DAYS[nw.getDay()]);
+      ev("/ساعة/" + nw.getHours(), "الساعة " + nw.getHours());
+    }
   } catch (e) { go(); }
   setTimeout(go, 700);
 </script>
